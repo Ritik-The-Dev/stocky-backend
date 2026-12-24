@@ -1,0 +1,9 @@
+.git
+.gitignore
+.env
+.env.*
+bin/
+*.exe
+*.log
+coverage.*
+postman/

@@ -1,0 +1,44 @@
+# Stocky backend + PostgreSQL ("assignment" database).
+#
+#   docker compose up -d --build
+#   docker compose run --rm --entrypoint /app/seed api -reset   # optional demo data
+#   docker compose down                                        # add -v to also drop data
+#
+# The API is published on http://localhost:8080 and PostgreSQL on localhost:5432.
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: stocky-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: assignment
+    ports:
+      - "5432:5432"
+    volumes:
+      - stocky_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d assignment"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api:
+    build: .
+    container_name: stocky-api
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # Inside the compose network the database host is "db", not localhost.
+      DATABASE_URL: postgres://postgres:postgres@db:5432/assignment?sslmode=disable
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  stocky_pgdata:

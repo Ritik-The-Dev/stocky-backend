@@ -1,0 +1,17 @@
+# Build output & binaries
+/bin/
+*.exe
+*.test
+*.out
+coverage.*
+*.log
+
+# Local overrides
+.env.local
+.env.*.local
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
